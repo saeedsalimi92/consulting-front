@@ -45,7 +45,7 @@ export const useBookingApi=()=>{
   notifications:()=>authRequest<ApiCollection<ClientNotification>>('/client/notifications'),
   readNotification:(id:number)=>authRequest<void>(`/client/notifications/${id}/read`,{method:'POST'}),
   notes:(id:number)=>authRequest<ApiCollection<BookingNote>>(`/booking/my-reservations/${id}/notes`),
-  initiate:(id:number,amount_irr:number,idempotency_key:string)=>authRequest<ApiItem<{payment_id:number;url:string|null;authority?:string;provider_authority?:string;checkout_token?:string;status?:string}>>(`/booking/my-reservations/${id}/payments`,{method:'POST',body:{amount_irr,idempotency_key}}),
+  initiate:(id:number,amount_irr:number,idempotency_key:string)=>authRequest<ApiItem<{payment_id:number;url:string|null;authority?:string;provider_authority?:string;checkout_token?:string;status?:string;provider?:string}>>(`/booking/my-reservations/${id}/payments`,{method:'POST',body:{amount_irr,idempotency_key}}),
   cancel:(id:number,reason:string)=>authRequest<ApiItem<CancellationRequest>>(`/booking/my-reservations/${id}/cancellation-request`,{method:'POST',body:{reason}}),
   reschedule:(id:number,starts_at:string)=>authRequest<ApiItem<Booking>>(`/booking/my-reservations/${id}/reschedule`,{method:'PATCH',body:{starts_at}}),
  }

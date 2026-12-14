@@ -198,7 +198,11 @@ async function startPayment(booking: Booking) {
     const response = await api.initiate(booking.id, amountIrr, idempotencyKey)
     const payment = response.data
     if (payment.status === 'verified' && payment.payment_id) {
-      await navigateTo({path: path('/fake-bank'), query: {payment_id: String(payment.payment_id)}})
+      if (payment.provider === 'zarinpal') {
+        await navigateTo(path(`/account/appointments/${booking.id}`))
+      } else {
+        await navigateTo({path: path('/fake-bank'), query: {payment_id: String(payment.payment_id)}})
+      }
       return
     }
     if (!payment.url) {

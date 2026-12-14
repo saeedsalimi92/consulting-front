@@ -13,7 +13,7 @@ async function setClientToken(page: Page) {
   await page.addInitScript(() => sessionStorage.setItem('client-token', 'mock-booking-session'))
 }
 
-async function mockBookingDependencies(page: Page, options: { paymentFailsOnce?: boolean } = {}) {
+async function mockBookingDependencies(page: Page, options: { paymentFailsOnce?: boolean; alreadyVerifiedZarinpal?: boolean } = {}) {
   const date = tehranDateKey()
   const startsAt = `${date}T10:00:00+03:30`
   let bookingRequests = 0
@@ -37,6 +37,10 @@ async function mockBookingDependencies(page: Page, options: { paymentFailsOnce?:
     paymentRequests += 1
     if (options.paymentFailsOnce && paymentRequests === 1) {
       await route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+      return
+    }
+    if (options.alreadyVerifiedZarinpal) {
+      await route.fulfill({ json: { data: { payment_id: 902, status: 'verified', provider: 'zarinpal', url: null } } })
       return
     }
     await route.fulfill({ json: { data: { payment_id: 902, status: 'pending', url: 'https://gateway.example/checkout/902' } } })
@@ -63,6 +67,14 @@ test('booking creates one pending reservation and immediately starts payment', a
 
   await expect(page).toHaveURL(/gateway\.example\/checkout\/902/)
   expect(api.bookingRequests()).toBe(1)
+  expect(api.paymentRequests()).toBe(1)
+})
+
+test('an already-verified ZarinPal payment opens the real reservation, not the test bank', async ({ page }) => {
+  await setClientToken(page)
+  const api = await mockBookingDependencies(page, { alreadyVerifiedZarinpal: true })
+  await reachReviewAndSubmit(page, api.date)
+  await expect(page).toHaveURL(/account\/appointments\/181$/)
   expect(api.paymentRequests()).toBe(1)
 })
 
